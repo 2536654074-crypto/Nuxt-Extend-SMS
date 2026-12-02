@@ -6,6 +6,15 @@ import RecordDialog from '../app/components/sms/RecordDialog.vue'
 import { validateForm } from '../../../app/composables/useFormValidation'
 import { smsTranslate } from '../app/utils/smsLocale'
 
+// The dialog supplies the form's props and handles its events. Avoid loading
+// the rich editor when Nuxt resolves the form before mount applies the stub.
+vi.mock('../../../app/components/dashboard/crud/form.vue', () => ({
+  default: { name: 'DashboardCrudForm', template: '<div />' }
+}))
+vi.mock('../app/composables/useSmsLocale', () => ({
+  useSmsLocale: () => ({ s: (message: string, params?: Record<string, unknown>) => smsTranslate('zh-CN', message, params) })
+}))
+
 beforeEach(() => {
   vi.stubGlobal('ref', ref)
   vi.stubGlobal('computed', computed)
