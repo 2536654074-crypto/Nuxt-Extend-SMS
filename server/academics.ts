@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm'
 import { createError } from 'h3'
+import { classSearchCondition } from './classSearch'
 import { db, writeAudit } from '../../../server/sdk'
 import {
   smsAcademicYears,
@@ -365,7 +366,7 @@ export async function listSubjects(actor: SmsActor, query?: string, limit?: numb
 }
 
 /** Classes visible to the actor (admin: all; teacher: assigned; student/guardian: related). */
-export async function listClasses(actor: SmsActor, options: { query?: string, limit?: number } = {}) {
+export async function listClasses(actor: SmsActor, options: { query?: string, limit?: number, classId?: number, gradeId?: number, academicYearId?: number } = {}) {
   const organizationId = requireSmsOrganization(actor)
   const conditions = [
     eq(smsClasses.organizationId, organizationId),
@@ -406,8 +407,11 @@ export async function listClasses(actor: SmsActor, options: { query?: string, li
     conditions.push(scoped.length ? inArray(smsClasses.id, scoped) : eq(smsClasses.id, -1))
   }
 
+  if (options.classId !== undefined) conditions.push(eq(smsClasses.id, positiveId(options.classId, 'classId')))
+  if (options.gradeId !== undefined) conditions.push(eq(smsClasses.gradeId, positiveId(options.gradeId, 'gradeId')))
+  if (options.academicYearId !== undefined) conditions.push(eq(smsClasses.academicYearId, positiveId(options.academicYearId, 'academicYearId')))
   const clean = options.query?.trim()
-  if (clean) conditions.push(ilike(smsClasses.name, `%${clean}%`))
+  if (clean) conditions.push(classSearchCondition(clean) ?? ilike(smsClasses.name, `%${clean}%`))
 
   return await db.select({
     id: smsClasses.id,

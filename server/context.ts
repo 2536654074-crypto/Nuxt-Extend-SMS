@@ -1,6 +1,7 @@
 import { ModuleForbiddenError, permMatches, type TableAction } from '../../../server/sdk'
 
 export interface SmsActor {
+  confirmedDraft?: { event: import('h3').H3Event, id: number }
   userId: number
   roleName?: string | null
   permissions?: readonly string[] | null
