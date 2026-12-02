@@ -254,6 +254,8 @@ export const smsModule: ModuleDefinition = {
     'GET /api/modules/sms/metrics/prometheus'
   ],
   tools: [
+    'sms.awards.register',
+    'sms.awards.search',
     'sms.students.search',
     'sms.students.get',
     'sms.classes.list',

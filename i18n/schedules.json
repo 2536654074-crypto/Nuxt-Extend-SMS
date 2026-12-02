@@ -1,4 +1,8 @@
 {
+  "校历与师生课表查询": "School calendar and timetable search",
+  "对象": "Applies to",
+  "安排": "Schedule",
+  "来源": "Source",
   "校历与课表": "Calendar & timetables",
   "校历": "School calendar",
   "搜索校历": "Search calendar",
@@ -66,7 +70,7 @@
   "工作表": "Worksheet",
   "班级人数": "Class size",
   "年级人数": "Grade total",
-  "班主任": "Class Teachers",
+  "班主任": "Class teacher",
   "年级支援": "Grade Support",
   "英语": "English Language",
   "阅读": "Reading",
