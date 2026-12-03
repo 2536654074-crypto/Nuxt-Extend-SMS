@@ -44,7 +44,7 @@ function editProfile() {
 
 <template>
   <UModal v-if="shown || error" open :portal="false" :unmount-on-hide="false"
-          :title="s(profileTitles[shown?.kind ?? kind])" :ui="{ content: 'sm:max-w-3xl' }"
+          :title="s(profileTitles[shown?.kind ?? kind])" :ui="{ overlay: 'z-50', content: 'z-50 sm:max-w-3xl' }"
           @update:open="value => { if (!value) back() }">
     <template #body>
       <div class="space-y-3">
