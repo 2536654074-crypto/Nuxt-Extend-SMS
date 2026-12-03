@@ -1,4 +1,6 @@
-export type SmsProfileKind = 'classes' | 'teachers' | 'students' | 'studentAwards'
+import type { SmsProfileKind } from '../../shared/profile'
+
+export type { SmsProfileKind } from '../../shared/profile'
 export const profileTitles = { classes: '班级', teachers: '教师', students: '学生', studentAwards: '学生获奖记录' }
 const chatEdit = shallowRef<{ location: string, edit: () => void } | null>(null)
 

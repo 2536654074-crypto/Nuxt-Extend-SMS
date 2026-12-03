@@ -4,14 +4,7 @@ const localePath = useLocalePath()
 const { canAccessDashboard } = useAuth()
 const { can } = useSmsPermission()
 const { s } = useSmsLocale()
-const { current: profile, back: backProfile, editAction } = useSmsProfile()
-function editProfile() {
-  const edit = editAction.value
-  if (edit) {
-    backProfile()
-    edit()
-  }
-}
+const { current: profile } = useSmsProfile()
 const paletteOpen = ref(false)
 
 useHead({ meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
@@ -151,29 +144,7 @@ function isActive(to: string): boolean {
       <slot />
     </div>
 
-    <UModal :open="!!profile" :title="profile ? s(profileTitles[profile.kind]) : ''"
-            :ui="{ content: 'sm:max-w-3xl' }" @update:open="value => { if (!value && profile) backProfile() }">
-      <template #body>
-        <div v-if="profile" class="space-y-3">
-          <div class="flex items-center justify-between">
-            <UButton type="button" icon="i-lucide-arrow-left" size="sm" variant="soft" @click="backProfile">
-              {{ s('返回') }}
-            </UButton>
-            <UButton v-if="editAction" size="sm" variant="ghost" @click="editProfile">
-              {{ s('编辑') }}
-            </UButton>
-          </div>
-          <Suspense :key="profile.kind + ':' + profile.id">
-            <SmsProfileBody :kind="profile.kind" :id="profile.id" />
-            <template #fallback>
-              <p class="py-4 text-muted">
-                {{ s('正在加载…') }}
-              </p>
-            </template>
-          </Suspense>
-        </div>
-      </template>
-    </UModal>
+    <SmsProfileBody v-if="profile" :kind="profile.kind" :id="profile.id" />
     <SmsCommandPalette v-model:open="paletteOpen" />
   </div>
 </template>

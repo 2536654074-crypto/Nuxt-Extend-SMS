@@ -1,3 +1,4 @@
+import { profilePage, profilePageKeys } from '~~/modules/sms/shared/profile'
 import { authorize } from '~~/server/sdk'
 import { requireDashboardAccess } from '~~/server/utils/auth'
 import { enrichFileFields, getById, toDataScopeActor } from '~~/server/utils/dashboard/crudService'
@@ -35,5 +36,12 @@ export default defineEventHandler(async (event) => {
   const [item] = await enrichFileFields(meta, [row])
   const fields = meta.fields.filter(f => f.showInDetail && Object.hasOwn(item, f.key) && f.key !== 'deletedAt')
   const values = Object.fromEntries(fields.map(f => [f.key, item[f.key]]))
-  return { label: String(row.name || row.competition || id), fields, values, groups }
+  const links = query.include === 'links'
+    ? await Promise.all(groups.map(async (target) => {
+        const page = profilePage(query[profilePageKeys[target]])
+        const result = await linkedRows(kind, target, id, actor, page, canUseSms(actor, 'read', 'timetable'))
+        return { target, page, ...result }
+      }))
+    : undefined
+  return { links, label: String(row.name || row.competition || id), fields, values, groups }
 })
