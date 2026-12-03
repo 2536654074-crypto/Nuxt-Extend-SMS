@@ -1,4 +1,4 @@
-import { authorize } from '~~/server/core/permissions'
+import { authorize } from '~~/server/sdk'
 import { requireDashboardAccess } from '~~/server/utils/auth'
 import { enrichFileFields, getById, toDataScopeActor } from '~~/server/utils/dashboard/crudService'
 import { getExposedTableMeta } from '~~/server/utils/dashboard/tables'

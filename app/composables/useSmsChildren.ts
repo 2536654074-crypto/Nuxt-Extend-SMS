@@ -1,3 +1,5 @@
+import { hasSmsRole } from '../../shared/role'
+
 export interface SmsGuardianChild {
   id: number
   name: string
@@ -21,7 +23,7 @@ export function useSmsChildren() {
   const preferredId = useState<number | null>(`sms:child-selection:${actorId}`, () => preference.value)
   const ready = useAsyncData(
     `sms:children:${actorId}`,
-    () => user.value?.role?.name === 'guardian'
+    () => hasSmsRole(user.value?.role?.name, 'guardian')
       ? requestFetch<SmsGuardianChild[]>('/api/modules/sms/guardian/children')
       : Promise.resolve([] as SmsGuardianChild[]),
     {

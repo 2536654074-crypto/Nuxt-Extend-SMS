@@ -21,7 +21,7 @@ import { validateAwardStudent } from './server/awardRoster'
 import { classSearchCondition, studentClassSearchCondition } from './server/classSearch'
 import { createError, setResponseHeader } from 'h3'
 import { and, eq, inArray } from 'drizzle-orm'
-import { canUseSms, type SmsActor } from './server/context'
+import { canUseSms, hasSmsRole, type SmsActor } from './server/context'
 import { smsCapabilities } from './server/capabilities'
 import { buildSmsChatPrompt } from './server/chatPrompt'
 import { generatedChatComponents } from './server/chatComponents.generated'
@@ -566,10 +566,10 @@ export function registerSmsDashboardTables(): void {
     if (actor.roleName === 'admin' && actor.permissions?.includes('*')) {
       return { allowed: true, scope: 'global' }
     }
-    if (actor.roleName === 'student') {
+    if (hasSmsRole(actor.roleName, 'student')) {
       return { allowed: true, scope: 'own', column: 'userId', value: actor.userId }
     }
-    if (actor.roleName === 'guardian') {
+    if (hasSmsRole(actor.roleName, 'guardian')) {
       const studentIds = await guardianStudentIds(actor as SmsActor)
       return { allowed: true, scope: 'assigned', column: 'id', value: studentIds[0] ?? 0, values: studentIds }
     }
@@ -588,7 +588,7 @@ export function registerSmsDashboardTables(): void {
     if (actor.roleName === 'admin' && actor.permissions?.includes('*')) {
       return { allowed: true, scope: 'global' }
     }
-    if (actor.roleName === 'student') {
+    if (hasSmsRole(actor.roleName, 'student')) {
       const [row] = await db.select({ classId: smsStudents.classId })
         .from(smsStudents)
         .where(and(
@@ -604,7 +604,7 @@ export function registerSmsDashboardTables(): void {
         values: row?.classId ? [row.classId] : []
       }
     }
-    if (actor.roleName === 'guardian') {
+    if (hasSmsRole(actor.roleName, 'guardian')) {
       const studentIds = await guardianStudentIds(actor as SmsActor)
       const rows = studentIds.length
         ? await db.select({ classId: smsStudents.classId })
@@ -631,7 +631,7 @@ export function registerSmsDashboardTables(): void {
     if (actor.roleName === 'admin' && actor.permissions?.includes('*')) {
       return { allowed: true, scope: 'global' }
     }
-    if (actor.roleName === 'student') {
+    if (hasSmsRole(actor.roleName, 'student')) {
       const [row] = await db.select({ id: smsStudents.id })
         .from(smsStudents)
         .where(and(
@@ -641,11 +641,11 @@ export function registerSmsDashboardTables(): void {
         .limit(1)
       return { allowed: true, scope: 'own', column: 'studentId', value: row?.id ?? 0 }
     }
-    if (actor.roleName === 'guardian') {
+    if (hasSmsRole(actor.roleName, 'guardian')) {
       const studentIds = await guardianStudentIds(actor as SmsActor)
       return { allowed: true, scope: 'assigned', column: 'studentId', value: studentIds[0] ?? 0, values: studentIds }
     }
-    if (actor.roleName === 'teacher') {
+    if (hasSmsRole(actor.roleName, 'teacher')) {
       const classIds = await assignedClassIds(actor as SmsActor)
       return { allowed: true, scope: 'assigned', column: 'classId', value: classIds[0] ?? 0, values: classIds }
     }
