@@ -145,7 +145,7 @@ await catalogReady
               {{ asResult(message.ui)!.summary }}
             </p>
             <NuxtLink v-if="asResult(message.ui)!.capabilityId === 'sms.awards.register' && asResult(message.ui)!.recordId"
-              class="underline" :to="{ path: localePath('/sms/awards'), query: { record: asResult(message.ui)!.recordId, table: (message.toolCalls?.[0]?.arguments as { table?: string })?.table } }">
+                      class="underline" :to="{ path: localePath('/sms/awards'), query: { record: asResult(message.ui)!.recordId, table: (message.toolCalls?.[0]?.arguments as { table?: string })?.table } }">
               {{ s('查看获奖记录') }}
             </NuxtLink>
           </div>

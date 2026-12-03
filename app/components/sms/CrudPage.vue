@@ -6,10 +6,11 @@ const { s } = useSmsLocale()
 // SMS only supplies metadata and school-specific slots; the host owns CRUD behavior.
 const props = defineProps<{ table: string, initialDetailId?: number }>()
 const profile = useSmsProfile()
-const profileKind = computed(() => ['classes','students','teachers'].includes(props.table)
-  ? props.table as 'classes' | 'students' | 'teachers' : null)
+const profileKind = computed(() => ['classes', 'students', 'teachers'].includes(props.table)
+  ? props.table as 'classes' | 'students' | 'teachers'
+  : null)
 function showProfile(id: number) {
-  if (profileKind.value) void profile.open(profileKind.value,id)
+  if (profileKind.value) void profile.open(profileKind.value, id)
 }
 const recognizingAward = ref(false)
 const route = useRoute()
@@ -87,7 +88,7 @@ const classOptions = computed(() => [
       :show-record="profileKind ? showProfile : undefined"
     >
       <template v-if="table === 'studentAwards' || table === 'schoolTrophies'" #form-override="{ form, mode, errors }">
-        <SmsAwardForm :meta="meta" :form="form" :mode="mode" :errors="errors" @busy="recognizingAward = $event" />
+        <SmsAwardForm :meta="meta" :form="form" :mode="mode" :errors="errors" @field="(key, value) => form[key] = value" @busy="recognizingAward = $event" />
       </template>
       <template v-if="table === 'students' && can('awards', 'read')" #detail-after="{ item }">
         <SmsStudentAwardList v-if="item?.id" :key="String(item.id)" :student-id="Number(item.id)" />

@@ -102,7 +102,7 @@ function changePage(value: number) {
 }
 const profile = useSmsProfile()
 function openRow(row: Record<string, unknown>, edit = false) {
-  if (!edit) return profile.open('classes',Number(row.id),canEdit.value ? () => openRow(row,true) : undefined)
+  if (!edit) return profile.open('classes', Number(row.id), canEdit.value ? () => openRow(row, true) : undefined)
   initialEdit.value = edit && canEdit.value
   void record.open(Number(row.id))
 }

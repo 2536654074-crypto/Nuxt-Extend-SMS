@@ -47,8 +47,11 @@ async function registerCertificate(event: Event) {
     if (!result.files[0]) throw new Error()
     await send(s('登记这张证书上的获奖记录'), result.files[0].path)
     if (wasNew && currentId.value) await navigateTo(localePath(`/sms/chat/${currentId.value}`), { replace: true })
-  } catch (e) { error.value = extractErrorMessage(e, s('上传失败，请重试。')) }
-  finally { uploading.value = false }
+  } catch (e) {
+    error.value = extractErrorMessage(e, s('上传失败，请重试。'))
+  } finally {
+    uploading.value = false
+  }
 }
 const displayTitle = computed(() => !idRef.value && title.value === '新对话' ? s('新对话') : title.value)
 const scroller = ref<HTMLElement | null>(null)
@@ -182,10 +185,10 @@ await ready
         </p>
 
         <div class="flex items-end gap-2 rounded-xl border border-default bg-default px-3 py-2 focus-within:border-primary">
-          <template v-if="can('awards','create')">
+          <template v-if="can('awards', 'create')">
             <input ref="certificatePicker" class="hidden" type="file" accept="image/jpeg,image/png,image/webp" @change="registerCertificate">
             <UButton icon="i-lucide-paperclip" variant="ghost" :title="s('上传获奖证书')" :aria-label="s('上传获奖证书')"
-              :loading="uploading" :disabled="loading || submitting || !!pendingForm || !!input.trim()" @click="certificatePicker?.click()" />
+                     :loading="uploading" :disabled="loading || submitting || !!pendingForm || !!input.trim()" @click="certificatePicker?.click()" />
           </template>
           <textarea
             v-model="input"

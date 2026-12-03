@@ -13,7 +13,7 @@ import {
   smsTeacherAssignments,
   smsTerms
 } from './database/schema'
-import { canUseSms, isSmsAdmin, requireSmsOrganization, type SmsActor } from './context'
+import { hasSmsRole, canUseSms, isSmsAdmin, requireSmsOrganization, type SmsActor } from './context'
 
 function requireManage(actor: SmsActor, resource: string): number {
   const organizationId = requireSmsOrganization(actor)
@@ -375,7 +375,7 @@ export async function listClasses(actor: SmsActor, options: { query?: string, li
 
   if (!isSmsAdmin(actor)) {
     const scoped: number[] = []
-    if (actor.roleName === 'teacher') {
+    if (hasSmsRole(actor.roleName, 'teacher')) {
       const rows = await db.select({ classId: smsTeacherAssignments.classId })
         .from(smsTeacherAssignments)
         .where(and(
@@ -384,7 +384,7 @@ export async function listClasses(actor: SmsActor, options: { query?: string, li
           isNull(smsTeacherAssignments.deletedAt)
         ))
       scoped.push(...rows.map(row => row.classId))
-    } else if (actor.roleName === 'student') {
+    } else if (hasSmsRole(actor.roleName, 'student')) {
       const [row] = await db.select({ classId: smsStudents.classId })
         .from(smsStudents)
         .where(and(
@@ -393,7 +393,7 @@ export async function listClasses(actor: SmsActor, options: { query?: string, li
         ))
         .limit(1)
       if (row?.classId) scoped.push(row.classId)
-    } else if (actor.roleName === 'guardian') {
+    } else if (hasSmsRole(actor.roleName, 'guardian')) {
       const rows = await db.select({ classId: smsStudents.classId })
         .from(smsStudentGuardians)
         .innerJoin(smsStudents, eq(smsStudents.id, smsStudentGuardians.studentId))

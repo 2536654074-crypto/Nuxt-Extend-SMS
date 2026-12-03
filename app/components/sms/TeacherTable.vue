@@ -205,7 +205,7 @@ const detailFields = computed<SmsRecordField[]>(() => [
 
 const profile = useSmsProfile()
 function handleRowClick(row: Record<string, unknown>): void {
-  void profile.open('teachers',Number(row.id),canEdit.value ? () => handleRowEdit(row) : undefined)
+  void profile.open('teachers', Number(row.id), canEdit.value ? () => handleRowEdit(row) : undefined)
 }
 
 function handleRowEdit(row: Record<string, unknown>): void {

@@ -19,7 +19,7 @@ function foldedName(name: string) {
   return Array.from(normalizedName(name), c => characterMap.get(c) ?? c).join('')
 }
 
-export default defineEventHandler(async event => {
+export default defineEventHandler(async (event) => {
   const { englishName = '', chineseName = '', mode } = await readBody(event) ?? {}
   if (!['create', 'update'].includes(mode) || [englishName, chineseName].some(n => typeof n !== 'string' || n.length > 160)) {
     throw createError({ statusCode: 400, message: 'Invalid student lookup' })

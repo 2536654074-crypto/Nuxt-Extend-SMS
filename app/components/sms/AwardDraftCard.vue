@@ -7,7 +7,7 @@ const emit = defineEmits<{ submit: [payload: Record<string, unknown>], cancel: [
 const { s } = useSmsLocale()
 const table = props.draft.initial?.table === 'schoolTrophies' ? 'schoolTrophies' : 'studentAwards'
 const values = reactive<Record<string, unknown>>({ ...props.draft.initial })
-const errors = ref<Record<string,string>>({})
+const errors = ref<Record<string, string>>({})
 const busy = ref(false)
 const request = useRequestFetch()
 const { data, error, refresh } = await useAsyncData('award-draft-meta-' + props.draft.draftId, () =>
@@ -22,12 +22,20 @@ function submit() {
 
 <template>
   <form class="mt-2 space-y-3 rounded-xl border border-default p-4" @submit.prevent="submit">
-    <h3 class="font-medium">{{ s(table === 'schoolTrophies' ? '学校奖杯' : '学生获奖记录') }}</h3>
-    <SmsAwardForm v-if="meta" :meta="meta" :form="values" :errors="errors" mode="create" :read-initial-image="true" @busy="busy = $event" />
-    <UButton v-if="error" type="button" @click="refresh()">{{ s('重试') }}</UButton>
+    <h3 class="font-medium">
+      {{ s(table === 'schoolTrophies' ? '学校奖杯' : '学生获奖记录') }}
+    </h3>
+    <SmsAwardForm v-if="meta" :meta="meta" :form="values" :errors="errors" mode="create" :read-initial-image="true" @field="(key, value) => values[key] = value" @busy="busy = $event" />
+    <UButton v-if="error" type="button" @click="refresh()">
+      {{ s('重试') }}
+    </UButton>
     <div class="flex gap-2">
-      <UButton type="submit" :disabled="!meta || busy || submitting">{{ s('确认登记') }}</UButton>
-      <UButton type="button" variant="ghost" :disabled="submitting" @click="emit('cancel')">{{ s('取消') }}</UButton>
+      <UButton type="submit" :disabled="!meta || busy || submitting">
+        {{ s('确认登记') }}
+      </UButton>
+      <UButton type="button" variant="ghost" :disabled="submitting" @click="emit('cancel')">
+        {{ s('取消') }}
+      </UButton>
     </div>
   </form>
 </template>

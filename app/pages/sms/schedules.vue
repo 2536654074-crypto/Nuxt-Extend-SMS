@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { timetableKinds } from '../../utils/scheduleSections'
+
 definePageMeta({
   middleware: ['auth', (to) => {
     const kind = to.query.kind
@@ -10,4 +11,6 @@ definePageMeta({
 })
 </script>
 
-<template><div /></template>
+<template>
+  <div />
+</template>

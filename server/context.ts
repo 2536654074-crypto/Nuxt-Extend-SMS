@@ -9,6 +9,10 @@ export interface SmsActor {
   tenantId?: number | null
 }
 
+export function hasSmsRole(name: SmsActor['roleName'], role: 'student' | 'guardian' | 'teacher'): boolean {
+  return name === role || name === `sms.${role}`
+}
+
 export function isSmsAdmin(actor: SmsActor): boolean {
   return actor.roleName === 'admin' && !!actor.permissions?.includes('*')
 }

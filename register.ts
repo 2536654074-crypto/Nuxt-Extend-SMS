@@ -1811,13 +1811,13 @@ const smsUi: UiDefinition<unknown, Record<string, unknown>>[] = [
     id: 'sms.schedule-result', moduleId: 'sms', label: '校历与课表',
     description: '按查询范围展示校历或周课表', propsHint: 'kind?, month?, query?, weekday?, date?, offset?',
     version: '1.0', appsPath: '/sms/schedules',
-    schema: value => hasOnlyProps(value, ['kind','month','query','weekday','date','offset'])
-      && (value.month === undefined || value.kind === 'teacher' && ['2026-08','2026-09'].includes(String(value.month)))
-      && (value.kind === undefined || ['calendar','class','teacher','student','room','subject','previous','duty','staff','allocation','archive','teaching-days'].includes(String(value.kind)))
-      && (value.query === undefined || typeof value.query === 'string' && value.query.length <= 160)
-      && (value.date === undefined || typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.date))
-      && (value.weekday === undefined || typeof value.weekday === 'number' && Number.isInteger(value.weekday) && value.weekday >= 1 && value.weekday <= 5)
-      && (value.offset === undefined || typeof value.offset === 'number' && Number.isSafeInteger(value.offset) && value.offset >= 0),
+    schema: value => hasOnlyProps(value, ['kind', 'month', 'query', 'weekday', 'date', 'offset'])
+      && (value.month === undefined || (value.kind === 'teacher' && ['2026-08', '2026-09'].includes(String(value.month))))
+      && (value.kind === undefined || ['calendar', 'class', 'teacher', 'student', 'room', 'subject', 'previous', 'duty', 'staff', 'allocation', 'archive', 'teaching-days'].includes(String(value.kind)))
+      && (value.query === undefined || (typeof value.query === 'string' && value.query.length <= 160))
+      && (value.date === undefined || (typeof value.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.date)))
+      && (value.weekday === undefined || (typeof value.weekday === 'number' && Number.isInteger(value.weekday) && value.weekday >= 1 && value.weekday <= 5))
+      && (value.offset === undefined || (typeof value.offset === 'number' && Number.isSafeInteger(value.offset) && value.offset >= 0)),
     render: props => ({ component: 'sms.schedule-result', props })
   },
   {

@@ -2463,7 +2463,7 @@ const schedulesSearch: Capability = {
   permission: 'sms.timetable.read', approval: 'none', timeoutMs: TIMEOUT_MS,
   rateLimit: { max: 60, windowMs: 60_000 }, schema: isRecord,
   inputJsonSchema: { type: 'object', properties: {
-    kind: { type: 'string', enum: ['calendar','class','teacher','student','room','subject','allocation','duty','staff','archive','teaching-days'] },
+    kind: { type: 'string', enum: ['calendar', 'class', 'teacher', 'student', 'room', 'subject', 'allocation', 'duty', 'staff', 'archive', 'teaching-days'] },
     query: { type: 'string' }, date: { type: 'string' }, weekday: { type: 'integer' }, offset: { type: 'integer' }
   }, additionalProperties: false },
   authorize: actor => read(actor, 'timetable'),

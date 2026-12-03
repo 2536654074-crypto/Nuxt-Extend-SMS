@@ -247,7 +247,7 @@ function openDetail(row: StudentRow, edit = false): void {
 
 const profile = useSmsProfile()
 function handleRowClick(row: Record<string, unknown>): void {
-  void profile.open('students',Number(row.id),canEdit.value ? () => handleRowEdit(row) : undefined)
+  void profile.open('students', Number(row.id), canEdit.value ? () => handleRowEdit(row) : undefined)
 }
 
 function handleRowEdit(row: Record<string, unknown>): void {
@@ -383,7 +383,7 @@ function handleRowEdit(row: Record<string, unknown>): void {
       @save="saveRecord"
       @retry="retryDetail"
     >
-      <template v-if="can('awards','read') && selected?.id" #detail-after>
+      <template v-if="can('awards', 'read') && selected?.id" #detail-after>
         <SmsStudentAwardList :key="String(selected.id)" :student-id="Number(selected.id)" />
       </template>
     </SmsRecordDialog>

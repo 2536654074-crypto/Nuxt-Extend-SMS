@@ -348,8 +348,8 @@ watch(() => sub.entryId, () => {
 <template>
   <div class="min-h-0 flex-1 overflow-y-auto p-4">
     <div class="mx-auto max-w-6xl space-y-4">
-        <NuxtLink :to="localePath('/sms/timetables')" class="text-primary underline">{{ s('课程表') }}</NuxtLink>
-        <header class="flex flex-wrap items-center justify-between gap-3">
+      <NuxtLink :to="localePath('/sms/timetables')" class="text-primary underline">{{ s('课程表') }}</NuxtLink>
+      <header class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-lg font-semibold text-highlighted">
             {{ s('课表编排') }}

@@ -13,6 +13,8 @@ const documentRelationship = 'http://schemas.openxmlformats.org/officeDocument/2
 // Keep literal spreadsheet values (including leading zeroes and formula-like text).
 function xmlText(value: string) {
   return value.replace(/_x[0-9a-f]{4}_/gi, token => '_x005F_' + token.slice(1))
+    // XML 1.0 reserves these controls; Excel uses escaped text for them.
+    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ch => '_x' + ch.charCodeAt(0).toString(16).padStart(4, '0') + '_')
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 }

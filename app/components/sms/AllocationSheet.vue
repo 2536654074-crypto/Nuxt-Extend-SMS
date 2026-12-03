@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ScheduleRow } from '../../utils/scheduleWeek'
 
-const props = defineProps<{ rows: ScheduleRow[]; matches: ScheduleRow[]; filtered: boolean }>()
+const props = defineProps<{ rows: ScheduleRow[], matches: ScheduleRow[], filtered: boolean }>()
 const { s } = useSmsLocale()
 const key = (row: ScheduleRow) => JSON.stringify([row.file, row.owner])
 const selected = ref('')
@@ -23,19 +23,38 @@ function columnName(index: number): string {
         <option v-for="row in sheets" :key="key(row)" :value="key(row)" :selected="key(row) === key(sheet)">{{ row.owner }}</option>
       </select>
     </label>
-    <p v-if="filtered" class="text-sm text-muted">{{ s('已标出匹配行，保留原表上下文。') }}</p>
+    <p v-if="filtered" class="text-sm text-muted">
+      {{ s('已标出匹配行，保留原表上下文。') }}
+    </p>
     <div tabindex="0" class="max-h-[65vh] overflow-auto rounded border border-default">
       <table class="min-w-full border-separate border-spacing-0 text-left text-sm">
-        <caption class="sr-only">{{ sheet.owner }} · {{ s('走班分配') }}</caption>
-        <thead class="sticky top-0 z-10 bg-elevated"><tr><th scope="col" class="p-2">{{ s('原表行号') }}</th>
-          <th v-for="col in width" :key="col" scope="col" class="p-2">{{ columnName(col) }}</th>
-        </tr></thead>
-        <tbody><tr v-for="{ row, values } in cells" :key="row.id" :class="filtered && matchedIds.has(row.id) ? 'bg-primary/10' : ''">
-          <th scope="row" class="whitespace-nowrap border-t border-default p-2 text-muted">{{ row.page }}<span v-if="filtered && matchedIds.has(row.id)" class="ml-1 text-primary" :aria-label="s('匹配行')">✓</span></th>
-          <td v-for="col in width" :key="col" class="min-w-24 border-s border-t border-default p-2 align-top">{{ values[col - 1] }}</td>
-        </tr></tbody>
+        <caption class="sr-only">
+          {{ sheet.owner }} · {{ s('走班分配') }}
+        </caption>
+        <thead class="sticky top-0 z-10 bg-elevated">
+          <tr>
+            <th scope="col" class="p-2">
+              {{ s('原表行号') }}
+            </th>
+            <th v-for="col in width" :key="col" scope="col" class="p-2">
+              {{ columnName(col) }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="{ row, values } in cells" :key="row.id" :class="filtered && matchedIds.has(row.id) ? 'bg-primary/10' : ''">
+            <th scope="row" class="whitespace-nowrap border-t border-default p-2 text-muted">
+              {{ row.page }}<span v-if="filtered && matchedIds.has(row.id)" class="ml-1 text-primary" :aria-label="s('匹配行')">✓</span>
+            </th>
+            <td v-for="col in width" :key="col" class="min-w-24 border-s border-t border-default p-2 align-top">
+              {{ values[col - 1] }}
+            </td>
+          </tr>
+        </tbody>
       </table>
     </div>
-    <p class="break-words text-xs text-muted">{{ sheet.file }} · {{ sheet.owner }}</p>
+    <p class="break-words text-xs text-muted">
+      {{ sheet.file }} · {{ sheet.owner }}
+    </p>
   </section>
 </template>

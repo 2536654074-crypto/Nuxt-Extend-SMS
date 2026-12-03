@@ -1,11 +1,17 @@
 export const weeklyKinds = ['class', 'student', 'teacher', 'room', 'subject', 'previous']
-export interface ScheduleSheet { owner: string; division: string; file: string; page: number; editionDate?: string | null }
+export interface ScheduleSheet { owner: string, division: string, file: string, page: number, editionDate?: string | null }
 export interface ScheduleRow extends ScheduleSheet {
-  dutyFields?: Record<string,string>
-  id: number; detail: string; weekday: number | null; period: string | null; time: string | null;
-  start: string | null; end: string | null; classCode: string | null
+  dutyFields?: Record<string, string>
+  id: number
+  detail: string
+  weekday: number | null
+  period: string | null
+  time: string | null
+  start: string | null
+  end: string | null
+  classCode: string | null
 }
-export interface ScheduleWeek { sheets: ScheduleSheet[]; selected: ScheduleSheet | null; rows: ScheduleRow[] }
+export interface ScheduleWeek { sheets: ScheduleSheet[], selected: ScheduleSheet | null, rows: ScheduleRow[] }
 
 function slot(row: ScheduleRow) {
   const legacy = row.period?.match(/^(.*?)\s+(\d{1,2}:\d{2}\s*[-–]\s*\d{1,2}:\d{2})$/)
@@ -20,7 +26,10 @@ export function weeklySlots(entries: ScheduleRow[]) {
   const slots = new Map<string, ReturnType<typeof slot> & { days: Map<number, ScheduleRow[]> }>()
   const unscheduled: ScheduleRow[] = []
   for (const entry of entries) {
-    if (!entry.weekday || !entry.period) { unscheduled.push(entry); continue }
+    if (!entry.weekday || !entry.period) {
+      unscheduled.push(entry)
+      continue
+    }
     const value = slot(entry)
     const key = value.period + '|' + value.time
     const bucket = slots.get(key) ?? { ...value, days: new Map<number, ScheduleRow[]>() }

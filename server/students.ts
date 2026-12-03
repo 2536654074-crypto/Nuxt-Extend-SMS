@@ -2,7 +2,7 @@ import { and, asc, eq, gt, ilike, inArray, isNull, or } from 'drizzle-orm'
 import { createError } from 'h3'
 import { db, writeAudit } from '../../../server/sdk'
 import { smsClasses, smsStudents, smsTeacherAssignments } from './database/schema'
-import { canUseSms, isSmsAdmin, requireSmsOrganization, type SmsActor } from './context'
+import { hasSmsRole, canUseSms, isSmsAdmin, requireSmsOrganization, type SmsActor } from './context'
 import { guardianStudentIds } from './guardians'
 import { studentClassSearchCondition } from './classSearch'
 
@@ -163,9 +163,9 @@ export async function studentScopeConditions(actor: SmsActor) {
   const organizationId = requireSmsOrganization(actor)
   const conditions = [eq(smsStudents.organizationId, organizationId), isNull(smsStudents.deletedAt)]
   if (!isSmsAdmin(actor)) {
-    if (actor.roleName === 'student') {
+    if (hasSmsRole(actor.roleName, 'student')) {
       conditions.push(eq(smsStudents.userId, actor.userId))
-    } else if (actor.roleName === 'guardian') {
+    } else if (hasSmsRole(actor.roleName, 'guardian')) {
       const studentIds = await guardianStudentIds(actor)
       conditions.push(studentIds.length ? inArray(smsStudents.id, studentIds) : eq(smsStudents.id, -1))
     } else {

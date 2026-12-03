@@ -42,7 +42,7 @@ export const awardRegistration: CapabilityDefinition<SmsActor, unknown> = {
     }
     // Retries of the same confirmed draft share the dashboard's transactional receipt.
     const hex = createHash('sha256').update('sms.awards.register/' + draft.id).digest('hex')
-    const key = [hex.slice(0,8), hex.slice(8,12), hex.slice(12,16), hex.slice(16,20), hex.slice(20,32)].join('-')
+    const key = [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20, 32)].join('-')
     const written = await writeDashboardRecord(draft.event, meta, toDataScopeActor(ctx), body, undefined, key)
     return { recordId: Number(written.item?.id ?? written.recordId) }
   },

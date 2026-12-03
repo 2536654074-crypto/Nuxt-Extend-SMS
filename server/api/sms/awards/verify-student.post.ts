@@ -1,8 +1,9 @@
 import { requireDashboardAccess } from '~~/server/utils/auth'
 import { awardStudentExists } from '~~/modules/sms/server/awardRoster'
-export default defineEventHandler(async event => {
+
+export default defineEventHandler(async (event) => {
   const { cardNumber, mode } = await readBody(event) ?? {}
-  if (!['create','update'].includes(mode) || typeof cardNumber !== 'string' || !/^202\d{5}$/.test(cardNumber)) {
+  if (!['create', 'update'].includes(mode) || typeof cardNumber !== 'string' || !/^202\d{5}$/.test(cardNumber)) {
     throw createError({ statusCode: 400, message: 'Invalid student card number or operation' })
   }
   const ctx = await requireDashboardAccess(event, 'studentAwards', mode)

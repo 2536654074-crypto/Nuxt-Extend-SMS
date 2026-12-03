@@ -8,7 +8,7 @@ import { requireDashboardAccess } from '~~/server/utils/auth'
 const run = promisify(execFile)
 let active = 0
 
-export default defineEventHandler(async event => {
+export default defineEventHandler(async (event) => {
   const { table, path, mode } = await readBody(event) ?? {}
   if (!['studentAwards', 'schoolTrophies'].includes(table) || typeof path !== 'string' || !['create', 'update'].includes(mode)) {
     throw createError({ statusCode: 400, message: 'Invalid recognition request' })

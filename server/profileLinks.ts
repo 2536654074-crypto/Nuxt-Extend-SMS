@@ -20,7 +20,8 @@ export async function visibleProfiles(kind: ProfileKind, actor: Actor) {
 function teachingLinks(includeTimetable: boolean) {
   // The directory and class roster share an import digest. A display name alone never creates a link.
   // Resolve duplicates against the entire class's directory, before restricting visible teachers.
-  const schedule = includeTimetable ? sql`union
+  const schedule = includeTimetable
+    ? sql`union
     select c.id, t.id, 'teaching', trim(split_part(r.detail, ' G', 1)), y.name
     from current_classes c join sms_academic_years y on y.id=c.academic_year_id and y.organization_id=c.organization_id and y.deleted_at is null
     join sms_schedule_records r on r.organization_id=c.organization_id and r.kind='teacher'
@@ -32,7 +33,8 @@ function teachingLinks(includeTimetable: boolean) {
     join current_teachers t on t.user_id=r.teacher_user_id
     where upper(c.name) ~ '^[0-9]{1,2}[A-Z]$'
       and ('G'||upper(c.name)) = any(regexp_split_to_array(upper(r.detail),'[^A-Z0-9]+'))
-      and r.detail ~ ' G[0-9]'` : sql``
+      and r.detail ~ ' G[0-9]'`
+    : sql``
   return sql`select c.id as class_id,t.id as teacher_id,'homeroom' as role,'' as subject,y.name as year
     from current_classes c join current_teachers t on t.user_id=c.homeroom_user_id or (
       t.class_label=c.name and c.source_data->>'importDigest'=t.source_data->>'importDigest'
@@ -74,5 +76,5 @@ export async function linkedRows(source: ProfileKind, target: ProfileKind, id: n
   }
   const result = await db.execute<{ id: number, label: string, role?: string, subject?: string, year?: string }>(
     sql`select * from (${query}) links order by ${target === 'teachers' || source === 'teachers' ? sql`role,label,id,subject,year` : sql`label,id`} limit 21 offset ${(page - 1) * 20}`)
-  return { rows: result.rows.slice(0,20), more: result.rows.length > 20 }
+  return { rows: result.rows.slice(0, 20), more: result.rows.length > 20 }
 }

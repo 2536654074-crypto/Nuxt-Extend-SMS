@@ -85,8 +85,8 @@ export async function searchSchedules(actor: SmsActor, input: Record<string, unk
   const rows = await db.select(scheduleColumns).from(r).where(and(...conditions))
     .orderBy(r.startDate, r.owner, r.weekday, r.id).limit(60).offset(offset)
   if (input.kind !== 'duty') return rows
-  return rows.map(row => {
-    const dutyFields: Record<string,string> = JSON.parse(row.detail)
+  return rows.map((row) => {
+    const dutyFields: Record<string, string> = JSON.parse(row.detail)
     const detail = Object.entries(dutyFields).map(([field, names]) => field + ' · ' + names).join('\n')
     return { ...row, dutyFields, detail }
   })
@@ -100,7 +100,7 @@ export async function scheduleWeek(actor: SmsActor, input: Record<string, unknow
     throw createError({ statusCode: 400, message: 'A weekly timetable type is required' })
   }
   if (input.comparison === '1') {
-    if (!['teacher','previous'].includes(String(input.kind)) || !String(input.query || '').trim()) return { sheets: [], rows: [], selected: null }
+    if (!['teacher', 'previous'].includes(String(input.kind)) || !String(input.query || '').trim()) return { sheets: [], rows: [], selected: null }
     conditions.push(eq(r.division, 'SD'))
   }
   const sheets = await db.selectDistinct({ owner: r.owner, division: r.division, file: r.sourceFile, page: r.sourcePage, editionDate: r.editionDate })

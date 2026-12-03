@@ -3,9 +3,12 @@ import type { TableMetaWithOptions } from '~/types/dashboard'
 
 const props = defineProps<{
   readInitialImage?: boolean
-  meta: TableMetaWithOptions; form: Record<string, unknown>; mode: 'create' | 'update'; errors: Record<string, string>
+  meta: TableMetaWithOptions
+  form: Record<string, unknown>
+  mode: 'create' | 'update'
+  errors: Record<string, string>
 }>()
-const emit = defineEmits<{ busy: [value: boolean] }>()
+const emit = defineEmits<{ busy: [value: boolean], field: [key: string, value: unknown] }>()
 const { s } = useSmsLocale()
 const fileKey = props.meta.table === 'studentAwards' ? 'certificate' : 'photo'
 const fields = props.meta.fields.filter(field => field.showInForm && field.key !== fileKey)
@@ -42,7 +45,10 @@ watch([() => props.form.cardNumber, recheck], ([value], _, onCleanup) => {
       if (!controller.signal.aborted) roster.value = found ? 'found' : 'missing'
     } catch { if (!controller.signal.aborted) roster.value = 'error' }
   }, 250)
-  onCleanup(() => { clearTimeout(timer); controller.abort() })
+  onCleanup(() => {
+    clearTimeout(timer)
+    controller.abort()
+  })
 }, { immediate: true, flush: 'sync' })
 watch(() => working.value || looking.value || choices.value.length > 0 || (fileKey === 'certificate' && roster.value !== 'found'),
   blocked => emit('busy', blocked), { immediate: true, flush: 'sync' })
@@ -52,13 +58,13 @@ const dragging = ref(false)
 const filename = ref('')
 const imageFailed = ref(false)
 const uploadedImage = ref<boolean | null>(null)
-const lastFill = new Map<string,string>()
+const lastFill = new Map<string, string>()
 const changed = new Set<string>()
 const nameReview = ref(false)
 let version = 0
 const path = computed(() => {
   const value = props.form[fileKey]
-  return typeof value === 'string' ? value : (value as {path?:string} | null)?.path || ''
+  return typeof value === 'string' ? value : (value as { path?: string } | null)?.path || ''
 })
 const preview = computed(() => path.value && '/api/files/serve/' + path.value.split('/').map(encodeURIComponent).join('/'))
 const showImage = computed(() => !imageFailed.value && (uploadedImage.value ?? /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(path.value)))
@@ -66,11 +72,14 @@ function drop(event: DragEvent) {
   dragging.value = false
   const files = event.dataTransfer?.files
   if (working.value || !files?.length) return
-  if (files.length > 1) { status.value = '请一次选择一个附件。'; return }
+  if (files.length > 1) {
+    status.value = '请一次选择一个附件。'
+    return
+  }
   void uploadFile(files[0])
 }
 function write(key: string, value: unknown) {
-  props.form[key] = value
+  emit('field', key, value)
 }
 function edit(key: string, value: unknown) {
   if (identityKeys.some(k => k === key)) {
@@ -95,14 +104,14 @@ function edit(key: string, value: unknown) {
     if (nameKey(value).length >= 2) {
       looking.value = true
       lookupMessage.value = '正在按姓名查询名册…'
-      lookupTimer = setTimeout(() => { void matchStudent() }, 500)
+      lookupTimer = setTimeout(() => matchStudent(), 500)
     }
   }
 }
 function resetRecognized() {
   clearTimeout(lookupTimer)
   correctedName = undefined
-  for (const [key,value] of lastFill) {
+  for (const [key, value] of lastFill) {
     if (!changed.has(key) && props.form[key] === value) write(key, null)
   }
   ++lookupVersion
@@ -151,9 +160,9 @@ async function matchStudent() {
       lookupMessage.value = '可查看的名册中没有匹配姓名，请核对姓名或输入学号。'
       return
     }
-    const conflict = identityKeys.some(key => !(key === 'chineseName' && first.equivalentChineseName) &&
-      props.form[key] && first[key] &&
-      nameKey(props.form[key]) !== nameKey(first[key]))
+    const conflict = identityKeys.some(key => !(key === 'chineseName' && first.equivalentChineseName)
+      && props.form[key] && first[key]
+      && nameKey(props.form[key]) !== nameKey(first[key]))
     if (students.length === 1 && !conflict) return selectStudent(first)
     choices.value = students
     lookupMessage.value = students.length > 1 ? '有同名学生，请按班级和学号选择。' : '表单与名册资料有差异，请核对后选择。'
@@ -164,15 +173,15 @@ async function matchStudent() {
   }
 }
 async function recognize(id: number) {
-  const result = await $fetch<{fields:Record<string,string>}>('/api/sms/awards/recognize', {
-    method:'POST', body:{ table:props.meta.table, mode:props.mode, path:path.value }, retry:0
+  const result = await $fetch<{ fields: Record<string, string> }>('/api/sms/awards/recognize', {
+    method: 'POST', body: { table: props.meta.table, mode: props.mode, path: path.value }, retry: 0
   })
   if (id !== version) return
   for (const field of fields) {
     const value = result.fields[field.key]
     if (!value || changed.has(field.key) || props.form[field.key]) continue
-    write(field.key,value)
-    lastFill.set(field.key,value)
+    write(field.key, value)
+    lastFill.set(field.key, value)
     if (field.key === 'chineseName') nameReview.value = true
   }
   await matchStudent()
@@ -197,19 +206,19 @@ async function uploadFile(file?: File) {
       return
     }
     const body = new FormData()
-    body.append('files',file)
-    const response = await $fetch<{files:{path:string}[]}>('/api/files/upload',{method:'POST',body,retry:0})
+    body.append('files', file)
+    const response = await $fetch<{ files: { path: string }[] }>('/api/files/upload', { method: 'POST', body, retry: 0 })
     if (id !== version) return
     const saved = response.files[0]
     if (!saved) throw new Error()
     uploaded = true
     resetRecognized()
-    write(fileKey,saved.path)
+    write(fileKey, saved.path)
     filename.value = file.name
     imageFailed.value = false
-    uploadedImage.value = ['image/jpeg','image/png','image/webp','image/gif','image/avif','image/bmp'].includes(file.type)
+    uploadedImage.value = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/bmp'].includes(file.type)
     attempted.value = true
-    if (['image/png','image/jpeg','image/webp'].includes(file.type)) {
+    if (['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
       status.value = '正在识别图片…'
       await recognize(id)
     } else status.value = '附件已上传，请手动填写。'
@@ -224,7 +233,7 @@ function remove() {
   filename.value = ''
   uploadedImage.value = null
   imageFailed.value = false
-  write(fileKey,null)
+  write(fileKey, null)
   attempted.value = false
   status.value = ''
 }
@@ -235,9 +244,13 @@ onMounted(async () => {
   attempted.value = true
   working.value = true
   status.value = '正在识别图片…'
-  try { await recognize(id) }
-  catch { if (id === version) status.value = '图片识别失败，请对照附件补填。' }
-  finally { if (id === version) working.value = false }
+  try {
+    await recognize(id)
+  } catch {
+    if (id === version) status.value = '图片识别失败，请对照附件补填。'
+  } finally {
+    if (id === version) working.value = false
+  }
 })
 onBeforeUnmount(() => {
   clearTimeout(lookupTimer)
@@ -250,12 +263,14 @@ onBeforeUnmount(() => {
 <template>
   <div class="space-y-4">
     <section class="space-y-2.5" @dragover.prevent @drop.prevent="drop">
-      <h3 class="text-sm font-semibold text-highlighted">{{ s(fileKey === 'photo' ? '奖杯照片' : '获奖证书或活动照片') }}</h3>
+      <h3 class="text-sm font-semibold text-highlighted">
+        {{ s(fileKey === 'photo' ? '奖杯照片' : '获奖证书或活动照片') }}
+      </h3>
       <input ref="picker" type="file" hidden :disabled="working" @change="upload">
       <button v-if="!preview" type="button" :disabled="working"
-        class="flex w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-dashed p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary sm:p-5"
-        :class="dragging ? 'border-primary bg-primary/10' : 'border-primary/40 bg-primary/5 hover:border-primary hover:bg-primary/10'"
-        @dragenter.prevent="dragging = true" @dragleave.self="dragging = false" @click="picker?.click()">
+              class="flex w-full flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-dashed p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primary sm:p-5"
+              :class="dragging ? 'border-primary bg-primary/10' : 'border-primary/40 bg-primary/5 hover:border-primary hover:bg-primary/10'"
+              @dragenter.prevent="dragging = true" @dragleave.self="dragging = false" @click="picker?.click()">
         <span class="pointer-events-none flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-default text-primary">
           <UIcon name="i-lucide-image-plus" class="size-6" />
         </span>
@@ -276,8 +291,12 @@ onBeforeUnmount(() => {
             <UIcon name="i-lucide-external-link" class="size-4 shrink-0" /><span class="truncate">{{ filename || s('查看附件') }}</span>
           </a>
           <div class="flex gap-1">
-            <UButton type="button" size="xs" variant="soft" icon="i-lucide-refresh-cw" :disabled="working" @click="picker?.click()">{{ s('更换附件') }}</UButton>
-            <UButton type="button" size="xs" variant="ghost" color="neutral" icon="i-lucide-trash-2" :disabled="working" @click="remove">{{ s('移除附件') }}</UButton>
+            <UButton type="button" size="xs" variant="soft" icon="i-lucide-refresh-cw" :disabled="working" @click="picker?.click()">
+              {{ s('更换附件') }}
+            </UButton>
+            <UButton type="button" size="xs" variant="ghost" color="neutral" icon="i-lucide-trash-2" :disabled="working" @click="remove">
+              {{ s('移除附件') }}
+            </UButton>
           </div>
         </div>
       </div>
@@ -287,29 +306,35 @@ onBeforeUnmount(() => {
     </section>
     <section v-if="fileKey === 'certificate' && (form.englishName || form.chineseName || lookupMessage)" class="space-y-2">
       <div class="flex flex-wrap items-center gap-2">
-        <UButton type="button" size="xs" variant="soft" :disabled="looking || working" @click="matchStudent">{{ s('按姓名匹配学生') }}</UButton>
+        <UButton type="button" size="xs" variant="soft" :disabled="looking || working" @click="matchStudent">
+          {{ s('按姓名匹配学生') }}
+        </UButton>
         <span role="status" class="text-sm text-toned">{{ s(lookupMessage) }}</span>
       </div>
       <button v-for="student in choices" :key="student.cardNumber" type="button" class="block w-full rounded-md border border-default p-2 text-left text-sm hover:bg-elevated" @click="selectStudent(student)">
         {{ [student.englishName, student.chineseName, student.className, student.cardNumber].filter(Boolean).join(' · ') }}
       </button>
     </section>
-    <div v-for="field in fields" :key="field.key" :class="{'rounded-md border border-error p-2':markMissing(field.key) || (field.key === 'chineseName' && nameReview)}">
+    <div v-for="field in fields" :key="field.key" :class="{ 'rounded-md border border-error p-2': markMissing(field.key) || (field.key === 'chineseName' && nameReview) }">
       <DashboardFieldRenderer :field="field" :mode="mode" :model-value="form[field.key]"
-        :error="errors?.[field.key] || (markMissing(field.key) ? s('待补填') : '')" @update:model-value="edit(field.key,$event)" />
+                              :error="errors?.[field.key] || (markMissing(field.key) ? s('待补填') : '')" @update:model-value="edit(field.key, $event)" />
       <div v-if="field.key === 'cardNumber'" role="status" class="mt-1 text-sm"
-        :class="['missing','error','invalid'].includes(roster) ? 'text-error' : 'text-muted'">
+           :class="['missing', 'error', 'invalid'].includes(roster) ? 'text-error' : 'text-muted'">
         <span v-if="roster === 'empty' || roster === 'invalid'">{{ s('请输入以 202 开头的八位学号以核验名册。') }}</span>
         <span v-else-if="roster === 'checking'">{{ s('正在核验学号…') }}</span>
         <span v-else-if="roster === 'found'" class="text-success">{{ s('已在本校名册中找到该学号。') }}</span>
         <span v-else-if="roster === 'missing'">{{ s('本校名册中查不到这个学号。请核对学号；如学生尚未加入，请先补录学生档案。') }}</span>
         <span v-else>{{ s('暂时无法核验名册，请重试。') }}</span>
         <div v-if="roster === 'missing' || roster === 'error'" class="mt-1 flex gap-3">
-          <NuxtLink v-if="roster === 'missing' && can('students','read')" :to="localePath('/sms/students')" target="_blank" rel="noopener" class="text-primary underline">{{ s('打开学生名册') }}</NuxtLink>
-          <button type="button" class="text-primary underline" @click="recheck++">{{ s('重新核验') }}</button>
+          <NuxtLink v-if="roster === 'missing' && can('students', 'read')" :to="localePath('/sms/students')" target="_blank" rel="noopener" class="text-primary underline">{{ s('打开学生名册') }}</NuxtLink>
+          <button type="button" class="text-primary underline" @click="recheck++">
+            {{ s('重新核验') }}
+          </button>
         </div>
       </div>
-      <button v-if="field.key === 'chineseName' && nameReview" type="button" class="text-sm text-error underline" @click="nameReview = false">{{ s('请核对繁体姓名，点此确认') }}</button>
+      <button v-if="field.key === 'chineseName' && nameReview" type="button" class="text-sm text-error underline" @click="nameReview = false">
+        {{ s('请核对繁体姓名，点此确认') }}
+      </button>
     </div>
   </div>
 </template>

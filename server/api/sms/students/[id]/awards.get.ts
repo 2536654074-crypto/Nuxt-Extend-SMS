@@ -3,7 +3,7 @@ import { getExposedTableMeta } from '~~/server/utils/dashboard/tables'
 import { requireDashboardAccess } from '~~/server/utils/auth'
 import { findStudentAwards } from '~~/modules/sms/server/studentAwardSearch'
 
-export default defineEventHandler(async event => {
+export default defineEventHandler(async (event) => {
   const ctx = await requireDashboardAccess(event, 'students', 'read')
   await requireDashboardAccess(event, 'studentAwards', 'read')
   const id = Number(getRouterParam(event, 'id'))

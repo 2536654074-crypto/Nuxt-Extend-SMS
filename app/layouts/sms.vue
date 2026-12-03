@@ -7,7 +7,10 @@ const { s } = useSmsLocale()
 const { current: profile, back: backProfile, editAction } = useSmsProfile()
 function editProfile() {
   const edit = editAction.value
-  if (edit) { backProfile(); edit() }
+  if (edit) {
+    backProfile()
+    edit()
+  }
 }
 const paletteOpen = ref(false)
 
@@ -149,16 +152,24 @@ function isActive(to: string): boolean {
     </div>
 
     <UModal :open="!!profile" :title="profile ? s(profileTitles[profile.kind]) : ''"
-      :ui="{ content: 'sm:max-w-3xl' }" @update:open="value => { if (!value && profile) backProfile() }">
+            :ui="{ content: 'sm:max-w-3xl' }" @update:open="value => { if (!value && profile) backProfile() }">
       <template #body>
         <div v-if="profile" class="space-y-3">
           <div class="flex items-center justify-between">
-            <UButton type="button" icon="i-lucide-arrow-left" size="sm" variant="soft" @click="backProfile">{{ s('返回') }}</UButton>
-            <UButton v-if="editAction" size="sm" variant="ghost" @click="editProfile">{{ s('编辑') }}</UButton>
+            <UButton type="button" icon="i-lucide-arrow-left" size="sm" variant="soft" @click="backProfile">
+              {{ s('返回') }}
+            </UButton>
+            <UButton v-if="editAction" size="sm" variant="ghost" @click="editProfile">
+              {{ s('编辑') }}
+            </UButton>
           </div>
           <Suspense :key="profile.kind + ':' + profile.id">
             <SmsProfileBody :kind="profile.kind" :id="profile.id" />
-            <template #fallback><p class="py-4 text-muted">{{ s('正在加载…') }}</p></template>
+            <template #fallback>
+              <p class="py-4 text-muted">
+                {{ s('正在加载…') }}
+              </p>
+            </template>
           </Suspense>
         </div>
       </template>
